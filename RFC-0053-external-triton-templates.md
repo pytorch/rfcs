@@ -16,7 +16,7 @@ Variations in model architectures and quantisation schemes across open-weight LL
 Where these compositions are amenable to epilogue fusion, and Triton is suitable for implementing the base kernel, Inductor could instead generate the fused variants, retaining user control over the base kernel’s implementation and schedule. We evaluate this approach for block-wise FP8 GEMM, RMSNorm and SiLU-and-mul with various quantisation epilogues. In total, this results in 14 fused kernel variants generated from three base kernels.
 
 ## **Proposed Implementation**
-> The main design decisions most relevant to review is described below. See a draft PR (pytorch/pytorch#TODO) for the full implementation.
+> The main design decisions most relevant to review is described below. See a draft PR ([#209379](https://github.com/pytorch/pytorch/pull/209379)) for the full implementation.
 
 Generating indexing expressions for additional loads and stores, and reasoning about the legality of reductions, requires information about the user kernel’s output tiling. This RFC proposes torch.library.fusible_store as a substitute for tl.store through which the user declares the output tiling:
 
@@ -149,7 +149,7 @@ An explicit contract may also be preferable. Users write custom kernels for cont
 
 #### Implementation / Maintenance Cost
 
-Excluding tests, the implementation ([TODO](pytorch/pytorch#TODO)) adds roughly 420 lines net to `torch/` (+720, -300), mostly in the scheduler and Triton codegen. Epilogues are generated with the existing Triton codegen, parameterised by the declared tile, so no new indexing or reduction codegen is needed. It replaces the existing epilogue fusion for user-defined Triton kernels ([#173662](https://github.com/pytorch/pytorch/pull/173662)).
+Excluding tests, the implementation ([#209379](https://github.com/pytorch/pytorch/pull/209379)) adds roughly 420 lines net to `torch/` (+720, -300), mostly in the scheduler and Triton codegen. Epilogues are generated with the existing Triton codegen, parameterised by the declared tile, so no new indexing or reduction codegen is needed. It replaces the existing epilogue fusion for user-defined Triton kernels ([#173662](https://github.com/pytorch/pytorch/pull/173662)).
 
 I am happy to continue developing the implementation, assist with its maintenance, and address bugs as they arise.
 
@@ -169,4 +169,4 @@ The current implementation could be extended to support the following:
 The interface follows Triton's `tl.make_tensor_descriptor`. PyTorch's documentation on user-defined Triton kernels could be extended with an example of replacing `tl.store` with `fusible_store`, explaining the associated contract and supported epilogues.
 
 #### Tracking issue
-TODO
+[#209380](https://github.com/pytorch/pytorch/issues/209380)
